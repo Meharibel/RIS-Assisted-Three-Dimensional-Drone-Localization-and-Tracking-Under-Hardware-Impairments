@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "If you use this code or data, please cite the associated paper."
+title: "RIS-Assisted Three-Dimensional Drone Localization and Tracking Under Hardware Impairments"
+type: software
+authors:
+  - family-names: Meles
+    given-names: Mehari
+  - family-names: Rajasekaran
+    given-names: Akash
+  - family-names: Mela
+    given-names: Lauri
+  - family-names: Jantti
+    given-names: Riku
+repository-code: "https://github.com/Meharibel/RIS-Assisted-Three-Dimensional-Drone-Localization-and-Tracking-Under-Hardware-Impairments"
+preferred-citation:
+  type: article
+  authors:
+    - family-names: Meles
+      given-names: Mehari
+    - family-names: Rajasekaran
+      given-names: Akash
+    - family-names: Mela
+      given-names: Lauri
+    - family-names: Jantti
+      given-names: Riku
+  title: "RIS-Assisted Three-Dimensional Drone Localization and Tracking Under Hardware Impairments"
+  journal: "IEEE Access"
+  volume: 12
+  start: 81348
+  end: 81361
+  year: 2024
+  doi: "10.1109/ACCESS.2024.3411309"
