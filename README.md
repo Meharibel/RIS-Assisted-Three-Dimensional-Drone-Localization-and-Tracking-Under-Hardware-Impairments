@@ -12,12 +12,18 @@ MATLAB research archive for the IEEE Access paper:
 ## Repository Contents
 
 - `matlab/La_V2.m`: preserved main MATLAB script.
+- `matlab/RIS_Assisted_Positioning.m`: updated parameter-sweep, plotting, and
+  EKF entry point.
+- `matlab/original/RIS_Assisted_Positioning_original.m`: untouched supplied
+  PN-oriented source script.
 - `matlab/GPS1R2.mat`: original GPS data supplied with the script.
 - `matlab/Drone_Trajectory.mat`: 100-point 3D drone trajectory used by the script.
 - `matlab/lineXline.m`: external line-intersection dependency.
+- `data/publication-workspaces/`: final four-case RIS-size and PN workspaces.
 - `results/source/fig/`: original editable MATLAB figures.
 - `results/source/mat/`: saved MATLAB experiment workspaces.
 - `results/source/eps/`: original vector exports.
+- `results/generated-from-code/`: MATLAB-generated FIG, EPS, and PNG outputs.
 - `results/figures/`: PNG files exported directly from the original `.fig` files.
 - `results/published-reference/`: exact raster crops from the CC BY published paper.
 - `docs/`: code-flow, preservation, and paper cross-check notes.
@@ -43,6 +49,31 @@ curve, value, label, or legend was recreated or AI-edited.
 
 ![Published Figure 13](results/published-reference/figure-13-positioning-and-tracking.png)
 
+## Updated MATLAB-Generated Results
+
+The updated code reproduces the author-saved MATLAB curves and adds a
+six-state EKF after 3D ray-intersection positioning.
+
+### Radiation Patterns
+
+![MATLAB radiation contours](results/generated-from-code/Figure_04_Radiation_Contours.png)
+
+### AOD PDFs and Box Errors
+
+![MATLAB AOD PDFs](results/generated-from-code/Figure_05_Sweeping_AOD_PDF.png)
+
+![MATLAB AOD boxplots](results/generated-from-code/Figure_08_AOD_Boxplots.png)
+
+### Parameter Sweeps
+
+![MATLAB beam-sweeping ECDF](results/generated-from-code/Figure_10_Beam_Sweeping_ECDF.png)
+
+![MATLAB RIS impairment ECDFs](results/generated-from-code/Figures_11_12_RIS_Impairment_ECDFs.png)
+
+### EKF Tracking
+
+![MATLAB positioning and EKF tracking](results/generated-from-code/Figure_13_Positioning_and_EKF_Tracking.png)
+
 ## Main Processing Flow
 
 1. Load the measured GPS data and stored 3D drone trajectory.
@@ -54,10 +85,42 @@ curve, value, label, or legend was recreated or AI-edited.
 7. Estimate drone position with `lineXline`.
 8. Evaluate coordinate and 3D positioning errors using empirical CDFs.
 
-The paper subsequently uses the estimated 3D positions as measurements for
-UKF tracking. See [CODE_FLOW.md](docs/CODE_FLOW.md) for details.
+The updated workflow also feeds the estimated 3D positions into an EKF using
+the archived constant-velocity tracking parameters. See
+[CODE_FLOW.md](docs/CODE_FLOW.md) for details.
 
-## Running the Preserved Script
+## Running
+
+To regenerate all figures immediately from the author-saved workspaces and
+compute the EKF result:
+
+```matlab
+cd('matlab')
+RIS_Assisted_Positioning("archive")
+```
+
+To rerun the complete stochastic exhaustive-search experiments:
+
+```matlab
+RIS_Assisted_Positioning("simulate")
+```
+
+The simulation mode evaluates these independent sweeps while keeping all
+other baseline parameters fixed:
+
+```matlab
+beamStepDeg  = [1, 2, 3];
+risSide      = [8, 10, 12, 20];
+downTiltDeg  = [0, 5, 10];
+phaseNoiseDeg = [0, 2, 4, 6];
+isdMeters    = [60, 100, 140];
+```
+
+The leading zero in the PN list is the paper's "without PN" baseline. The
+number of RIS units remains two, as in the supplied code and paper, but the
+shared simulator supports any `numRIS >= 2`.
+
+### Preserved Script
 
 Open MATLAB, change to the `matlab` directory, and run:
 
@@ -68,7 +131,7 @@ La_V2
 The script is computationally intensive because it performs nested exhaustive
 beam sweeps for every drone position and RIS.
 
-The supplied script is preserved exactly. Its active experiment selection has
+The earlier supplied `La_V2.m` is preserved exactly. Its active experiment selection has
 two RIS-size cases (`el = [10 12]`), while a later post-processing loop requests
 three cases. The active phase-noise perturbation is also commented out. These
 research-snapshot details are documented in
@@ -81,10 +144,13 @@ research-snapshot details are documented in
 
 ## Preservation Statement
 
-The supplied `.m` and `.mat` files were copied without changing variable
+The supplied original `.m` and `.mat` files were copied without changing variable
 names, numerical values, functions, random-number behavior, or plotting
-instructions. The PNG previews were exported directly from the original
-MATLAB `.fig` files. See [PRESERVATION.md](docs/PRESERVATION.md).
+instructions. The updated workflow is stored in separate files. Automated
+comparison confirms zero coordinate difference between the regenerated
+publication curves and their original MATLAB FIG sources. The new EKF curves
+are clearly labeled and are not presented as the paper's UKF curves. See
+[PRESERVATION.md](docs/PRESERVATION.md).
 
 ## Citation
 

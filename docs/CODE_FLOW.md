@@ -12,6 +12,14 @@
 
 It also calls the external dependency `lineXline.m`.
 
+`matlab/RIS_Assisted_Positioning.m` is the updated entry point. It has two
+execution modes:
+
+- `"archive"` loads the final author workspaces and regenerates all requested
+  figures without introducing a new random realization.
+- `"simulate"` executes the exhaustive beam search for each independent
+  parameter sweep.
+
 ## Data Inputs
 
 The script loads:
@@ -39,6 +47,27 @@ The preserved script currently defines:
 | Azimuth sweep | 180 points over 0-360 degrees |
 | Elevation sweep | 45 points over 0-90 degrees |
 
+The updated workflow keeps the supplied `RIS_Assisted_Positioning.m` values:
+
+| Parameter | Value |
+| --- | --- |
+| Transmit power | `Pt = 0.001` |
+| Carrier frequency | `fc = 3.5e9` Hz |
+| Bandwidth | `BW = 40e6` Hz |
+| Noise figure | `NF = 8` dB |
+| Samples | `Nsampling = 20` |
+| Baseline RIS | `10x10` |
+| Baseline RIS ISD | `60 m` |
+| Number of RIS units | `2` |
+
+Only one parameter changes in each experiment:
+
+- Beam-sweeping increment: `[1, 2, 3]` degrees.
+- RIS dimensions: `[8x8, 10x10, 12x12, 20x20]`.
+- BS down-tilt: `[0, 5, 10]` degrees.
+- RIS phase noise: `[0, 2, 4, 6]` degrees.
+- RIS inter-site distance: `[60, 100, 140]` m.
+
 ## Localization Pipeline
 
 For each selected RIS size and each of the two RIS units:
@@ -57,16 +86,28 @@ direction vectors. `lineXline` finds the least-squares intersection of the two
 
 ## Evaluation
 
-The final section plots:
+The updated plotting stage produces:
 
-- Actual and estimated coordinates.
-- Per-axis empirical error CDFs.
-- Actual and estimated 3D trajectories.
-- The empirical CDF of 3D positioning error.
+- BS radiation contours for the three down-tilt values.
+- Azimuth and elevation error PDFs for the three sweeping increments.
+- First- and second-RIS azimuth/elevation boxplots.
+- Beam-sweeping, RIS-size, down-tilt, PN, and ISD error ECDFs.
+- Actual, positioned, and EKF-tracked 3D trajectories.
+- Positioning and EKF 3D-error ECDFs with and without `PN=4` degrees.
 
-## Tracking Relationship
+## EKF Tracking
 
-The paper uses estimated 3D positions as the UKF measurement model. The
-supplied `La_V2.m` snapshot ends after localization and positioning-error
-evaluation; it does not invoke a UKF routine directly. Original UKF result
-figures are preserved in `results/source/fig/`.
+The requested EKF uses the archived six-state constant-velocity setup:
+
+```matlab
+state = [x, y, z, vx, vy, vz]';
+dt = 0.5;
+Q = diag([0.01,10.01,0.01,0.01,0.01,0.01].^2);
+R = diag([0.02,0.00002,0.02].^2);
+P0 = 0.01*eye(6);
+x0 = [14,27,11,7,3,4]';
+```
+
+The position observation is linear, so the implemented EKF is numerically
+equivalent to a conventional Kalman filter for this model. The final paper
+reports UKF tracking; those original UKF figures remain preserved separately.
